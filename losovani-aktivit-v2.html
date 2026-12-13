@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Přestaň scrollovat</title>
+<meta name="claude:search" content="Random activity picker for time away from the phone. Pick a category, how much time and energy you have, whether you are at home and whether technology is allowed, and get one suggestion. Has a draggable clock dial, an energy slider with a little character, scenes for home and outdoors, and a Christmas mode with falling snow, lights and an advent countdown calendar. In Czech.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#faf0ea;--surface:#fffaf6;--ink:#355070;--muted:#6d597a;--line:#ecd3c6;
+  --accent:#355070;--accent-ink:#fffaf6;--hot:#e56b6f;--pop:#e56b6f;--pop-ink:#1e2b40;--dtone:#355070;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1d2a3f;--surface:#273a56;--ink:#fbe6d8;--muted:#d9b8c6;--line:#3f5578;--accent:#eaac8b;--accent-ink:#1d2a3f;--dtone:#a99bbd}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1d2a3f;--surface:#273a56;--ink:#fbe6d8;--muted:#d9b8c6;--line:#3f5578;--accent:#eaac8b;--accent-ink:#1d2a3f;--dtone:#a99bbd}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Figtree',system-ui,sans-serif;font-size:17px;line-height:1.5}
+main{max-width:34rem;margin:0 auto;padding:2rem 1.25rem 3rem}
+h1{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:clamp(2.1rem,8vw,2.9rem);line-height:1.05;margin:0 0 .5rem;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0 0 1.75rem;max-width:30rem}
+fieldset{border:0;margin:0 0 1.5rem;padding:0}
+legend{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:.6rem;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{font:inherit;font-weight:500;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:.5rem 1rem;cursor:pointer;min-height:2.75rem}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.num{min-width:3rem;padding:.5rem 0;text-align:center}
+.chip.withico{display:inline-flex;align-items:center;gap:.45rem;padding-left:.8rem}
+.ico{display:inline-flex}
+.ico svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge{width:3.25rem;height:3.25rem;border-radius:50%;background:var(--pop);color:var(--pop-ink);display:flex;align-items:center;justify-content:center;margin-bottom:.9rem}
+.badge .ico svg{width:1.8rem;height:1.8rem}
+.where{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.place{font:inherit;font-weight:600;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:1.25rem;padding:0;cursor:pointer;overflow:hidden;display:flex;flex-direction:column}
+.place svg{display:block;width:100%;height:auto}
+.place svg *{transition:fill .5s,opacity .5s,transform .7s}
+.place .lbl{padding:.6rem .5rem .7rem}
+.place:hover{border-color:var(--accent)}
+.place[aria-pressed='true']{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.place:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.place{--d1:color-mix(in srgb,var(--dtone) 9%,var(--surface));--d2:color-mix(in srgb,var(--dtone) 17%,var(--surface));--d3:color-mix(in srgb,var(--dtone) 27%,var(--surface));--d4:color-mix(in srgb,var(--dtone) 40%,var(--surface));--d5:color-mix(in srgb,var(--dtone) 55%,var(--surface));--l1:color-mix(in srgb,#eaac8b 30%,var(--surface));--l2:color-mix(in srgb,#eaac8b 80%,var(--surface));--l3:#e56b6f;--l4:#b56576;--l5:#6d597a}
+.s1{fill:var(--d1)}.s2{fill:var(--d2)}.s3{fill:var(--d3)}.s4{fill:var(--d4)}.s5{fill:var(--d5)}
+.night{fill:#2a4060}.moon{fill:#fbe6d8}.fr{stroke:var(--muted)}.base{fill:var(--muted)}.shade{fill:var(--d3)}.glow,.lo{opacity:0}
+.sun{fill:var(--d4);transform:translateY(34px);opacity:.5}.cloud{fill:#fff;opacity:.3}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .s1{fill:var(--l1)}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .s2{fill:var(--l2)}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .s3{fill:var(--l3)}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .s4{fill:var(--l4)}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .s5{fill:var(--l5)}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .shade{fill:#fff3e8}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .glow,.place:is(:hover,:focus-visible,[aria-pressed='true']) .lo{opacity:1}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .sun{fill:var(--hot);transform:none;opacity:1}
+.place:is(:hover,:focus-visible,[aria-pressed='true']) .cloud{opacity:.75}
+.fig{background:var(--surface);border:2px solid var(--line);border-radius:1.25rem;padding:.75rem .5rem .7rem;display:flex;flex-direction:column;align-items:center}
+.fig svg{width:100%;max-height:11rem;height:auto;display:block}
+.fig-label{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700;font-size:1.15rem;margin-top:.15rem}
+.fig-label span{color:var(--muted);font-family:'Figtree',system-ui,sans-serif;font-weight:500;font-size:1rem;margin-left:.35rem}
+.energy input{margin-top:.5rem}
+.fig .ln{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.fig .fc{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.fig .hd{fill:var(--surface);stroke:var(--ink);stroke-width:3.2}
+.fig .dot{fill:var(--ink)}.fig .ac{fill:var(--hot)}.fig .gr{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.fig .acs{fill:none;stroke:var(--hot);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fig .bl{fill:var(--hot);opacity:.25}.fig .au{fill:var(--hot);fill-opacity:.1;stroke:var(--hot);stroke-opacity:.35;stroke-width:2}
+main{position:relative}main h1{padding-right:7rem}
+.theme{position:absolute;top:1rem;right:1.25rem;width:2.75rem;height:2.75rem;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.theme:hover{border-color:var(--accent)}.theme:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.theme svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.xbtn{right:4.3rem}.xbtn[aria-pressed='true']{background:var(--hot);border-color:var(--hot);color:#fff6ee}
+.xmas main{padding-top:3.4rem}.xmas .theme{top:2.6rem}
+.head{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.75rem}.head .lead{margin:0;flex:1}
+.cal{position:relative;flex:none;width:4.9rem;margin-top:.35rem;text-align:center;background:var(--surface);border:2px solid var(--line);border-radius:.8rem;box-shadow:0 2px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;padding-bottom:.4rem}
+.cal[hidden]{display:none}
+.cal::before,.cal::after{content:'';position:absolute;top:-.45rem;width:.32rem;height:.8rem;border-radius:.2rem;background:var(--muted);z-index:1}
+.cal::before{left:1.1rem}.cal::after{right:1.1rem}
+.cal-top{align-self:stretch;background:var(--pop);color:var(--pop-ink);font-size:.72rem;font-weight:700;letter-spacing:.06em;padding:.3rem 0 .25rem;border-radius:.55rem .55rem 0 0}
+.cal-num{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:2rem;line-height:1.1;margin-top:.15rem}
+.cal-lbl{font-size:.72rem;line-height:1.15;color:var(--muted);padding:0 .25rem}
+.xswitch{margin-top:1rem}.xswitch[hidden]{display:none}
+.xsw{font:inherit;background:none;border:0;padding:0;display:block;width:100%;max-width:22rem;cursor:pointer}
+.xsw:focus-visible{outline:3px solid var(--pop);outline-offset:4px;border-radius:999px}
+.xsw .track{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:.25rem;border-radius:999px;background:var(--surface);border:2px solid var(--line);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
+.xsw .thumb{position:absolute;top:.25rem;bottom:.25rem;left:.25rem;width:calc(50% - .25rem);border-radius:999px;background:var(--accent);box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .22s ease}
+.xsw[aria-checked='false'] .thumb{transform:translateX(100%)}
+.xsw .lab{position:relative;z-index:1;text-align:center;padding:.6rem .4rem;font-weight:600;font-size:.95rem;line-height:1.2;color:var(--muted);transition:color .22s}
+.xsw[aria-checked='true'] .l,.xsw[aria-checked='false'] .r{color:var(--accent-ink)}
+@media (prefers-reduced-motion:reduce){.xsw .thumb,.xsw .lab{transition:none}}
+.place{--glow:#eaac8b}.xmas .place{--glow:#f2c078}
+.xmas{color-scheme:dark;--bg:#12252b;--surface:#1b3339;--ink:#fbe9d9;--muted:#e6bfa8;--line:#315357;--accent:#f0c27a;--accent-ink:#12252b;--hot:#e2525c;--pop:#c93f4b;--pop-ink:#fff6ee;--dtone:#9cbdb3}
+.xmas .theme:not(.xbtn){display:none}.xmas .xbtn{right:1.25rem}.xmas main h1{padding-right:4rem}
+.xmas .place[data-v='doma']{--l1:#e8cfa9;--l2:#a8684a;--l3:#c93f4b;--l4:#2f7a5c;--l5:#1f5a44}
+.xmas .place[data-v='venku']{--l1:#f0c9a6;--l2:#9db7b0;--l3:#d7e5e1;--l4:#2f7a5c;--l5:#eef3f0}
+.xmas .place:is(:hover,:focus-visible,[aria-pressed='true']) .sun{fill:#f4c36b}
+.xmas .lo{fill:#e2525c}.xmas path.lo{stroke:#355070}
+.snm circle{stroke:#8fa8a2;stroke-width:.9}
+.xm{opacity:0;pointer-events:none;transition:opacity .4s}.xmas .xm{opacity:1}
+.xm-only{display:none}.xmas .xm-only{display:inline-flex}
+.lights,.snow{display:none}.xmas .lights,.xmas .snow{display:block}
+.lights{position:absolute;top:0;left:0;right:0;height:46px;pointer-events:none;z-index:6;overflow:hidden}
+.lights svg{display:block}.lights .wire{fill:none;stroke:var(--muted);stroke-width:1.5}
+.bulb{filter:drop-shadow(0 0 3px currentColor)}
+.tw{animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.fl{position:absolute;top:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent);animation:snowfall linear infinite}
+@keyframes snowfall{from{transform:translate3d(0,-6vh,0)}to{transform:translate3d(var(--dx),108vh,0)}}
+.sf{fill:#fff;animation:fall 5s linear infinite}@keyframes fall{from{transform:translateY(-8px)}to{transform:translateY(118px)}}
+.fig .hat{fill:#e56b6f;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.fig .trim,.fig .pom{fill:#fff3e8;stroke:var(--ink);stroke-width:2}.fig .scf{fill:none;stroke:#eaac8b;stroke-width:5;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.snow{display:none!important}.tw,.sf{animation:none}}
+.lv{opacity:0;transition:opacity .25s}
+.fig[data-level='1'] [data-l='1'],.fig[data-level='2'] [data-l='2'],.fig[data-level='3'] [data-l='3'],.fig[data-level='4'] [data-l='4'],.fig[data-level='5'] [data-l='5']{opacity:1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.zz{animation:bob 2.4s ease-in-out infinite}.fly{animation:bob 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.zz,.fly{animation:none}.lv{transition:none}}
+@media (prefers-reduced-motion:reduce){.place svg *{transition:none}}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin-top:.4rem}
+.chip:focus-visible,.go:focus-visible,.again:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+/* stopky */
+.clock{position:relative;width:min(15rem,72vw);aspect-ratio:1;margin:0 auto .75rem}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+.clock{touch-action:none;cursor:grab;border-radius:50%;user-select:none}.clock:active{cursor:grabbing}.clock:focus-visible{outline:3px solid var(--pop);outline-offset:4px}.clock .knob{fill:var(--surface);stroke:var(--hot);stroke-width:4;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}.clock .tick{stroke:var(--line);stroke-width:2;stroke-linecap:round;fill:none}
+.clock .track{fill:var(--surface);stroke:var(--line);stroke-width:10}
+.clock .arc{fill:none;stroke:var(--hot);stroke-width:10;stroke-linecap:round;transition:none}
+.clock .read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.read b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:clamp(2.2rem,11vw,3.1rem);line-height:1;letter-spacing:-.02em}
+.read span{color:var(--muted);font-size:.95rem;margin-top:.25rem}
+input[type=range]{width:100%;height:2.5rem;accent-color:var(--hot);cursor:pointer}
+.go{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700;font-size:1.25rem;width:100%;min-height:3.5rem;border:0;border-radius:1rem;background:var(--pop);color:var(--pop-ink);cursor:pointer;margin-top:.5rem}
+.go:active{transform:translateY(1px)}
+.hint{color:var(--muted);font-size:.9rem;text-align:center;margin:.6rem 0 0}
+#result{margin-top:1.75rem}
+.ticket{background:var(--surface);border:2px solid var(--ink);border-radius:1.25rem;padding:1.5rem 1.4rem 1.25rem}
+.ticket.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+.ticket h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:clamp(1.55rem,6vw,2.05rem);line-height:1.15;margin:0 0 1rem;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.1rem}
+.tag{font-size:.9rem;font-weight:600;border-radius:.5rem;padding:.15rem .6rem;background:var(--bg)}
+.again{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:.5rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.empty{color:var(--muted);border:2px dashed var(--line);border-radius:1.25rem;padding:1.25rem}
+@media (prefers-reduced-motion:reduce){.ticket.pop{animation:none}.clock .arc{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <button class="theme" id="theme" type="button" aria-label="Přepnout světlý a tmavý režim"></button>
+  <button class="theme xbtn" id="xbtn" type="button" aria-pressed="false" aria-label="Vánoční režim" title="Vánoční režim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12L12 2.6M12 6.4L14.4 4.4M12 6.4L9.6 4.4M12 12L20.1 7.3M16.8 9.2L19.8 10.3M16.8 9.2L17.4 6.1M12 12L20.1 16.7M16.8 14.8L17.4 17.9M16.8 14.8L19.8 13.7M12 12L12 21.4M12 17.6L9.6 19.6M12 17.6L14.4 19.6M12 12L3.9 16.7M7.2 14.8L4.2 13.7M7.2 14.8L6.6 17.9M12 12L3.9 7.3M7.2 9.2L6.6 6.1M7.2 9.2L4.2 10.3"/></svg></button>
+  <h1>Přestaň scrollovat</h1>
+  <div class="head"><p class="lead">Nastav, kolik máš času a sil. Vylosujeme ti jednu aktivitu.</p>
+    <div class="cal" id="xcount" hidden><span class="cal-top">24. 12.</span><b class="cal-num" id="calNum">0</b><span class="cal-lbl" id="calLbl">dní do Vánoc</span></div></div>
+  
+
+  <fieldset>
+    <legend>Kolik máš času?</legend>
+    <div class="clock" id="clock" role="slider" tabindex="0" aria-label="Kolik máš času" aria-valuemin="5" aria-valuemax="120" aria-valuenow="30" aria-valuetext="30 min">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="88"/><path class="tick" d="M170 100h6M100 170v6M30 100h-6M100 30v-6"/><circle class="arc" id="arc" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92"/><circle class="knob" id="knob" cx="188" cy="100" r="11"/></svg>
+      <div class="read"><b id="timeBig">30 min</b><span id="timeSub">a méně</span></div>
+    </div>
+    <p class="hint" id="dialHint">Táhni puntík po kruhu. Celý kruh znamená 2 hodiny a víc.</p>
+    
+  </fieldset>
+
+  <fieldset>
+    <legend>Kolik máš energie?</legend>
+    <div class="energy">
+      <div class="fig" id="fig" data-level="3"><svg viewBox='0 0 120 120' aria-hidden='true'><path class='gr' d='M12 111h96'/>
+<g class='lv' data-l='1'><circle class='hd' cx='30' cy='98' r='12'/><path class='fc' d='M24 97q2.5 2.5 5 0M32 97q2.5 2.5 5 0M28 104h5'/><path class='ln' d='M42 104H84L104 106M48 102L62 98'/><path class='bl' d='M44 101Q64 92 86 101V110H44z'/><g class='zz'><path class='acs' d='M44 76h8l-8 8h8M58 62h6l-6 6h6'/></g><g class='xm' transform='translate(31 89) rotate(-12) scale(0.8)'><path class='hat' d='M-13 3Q-11 -12 2 -15Q9 -16 14 -9Q9 -11 7 -8Q12 -2 13 3Z'/><rect class='trim' x='-15' y='0' width='30' height='6' rx='3'/><circle class='pom' cx='14' cy='-9' r='3.6'/></g></g>
+<g class='lv' data-l='2'><circle class='hd' cx='58' cy='44' r='13'/><path class='fc' d='M51 44h6M60 44h6M56 51h5'/><path class='ln' d='M60 58Q56 74 60 88M59 64Q49 74 47 86M59 64Q68 74 70 86M60 88L52 110M60 88L68 110'/><path class='acs' d='M76 30h6l-6 6h6'/><g class='xm' transform='translate(58 34) rotate(-8) scale(0.85)'><path class='hat' d='M-13 3Q-11 -12 2 -15Q9 -16 14 -9Q9 -11 7 -8Q12 -2 13 3Z'/><rect class='trim' x='-15' y='0' width='30' height='6' rx='3'/><circle class='pom' cx='14' cy='-9' r='3.6'/></g><path class='xm scf' d='M49 58Q58 63 67 58'/></g>
+<g class='lv' data-l='3'><circle class='hd' cx='60' cy='36' r='14'/><circle class='dot' cx='55' cy='35' r='1.7'/><circle class='dot' cx='65' cy='35' r='1.7'/><path class='fc' d='M54 42q6 5 12 0'/><path class='ln' d='M60 50V84M60 58L44 74M60 58L76 74M60 84L50 110M60 84L70 110'/><g class='xm' transform='translate(60 25) rotate(-8) scale(0.9)'><path class='hat' d='M-13 3Q-11 -12 2 -15Q9 -16 14 -9Q9 -11 7 -8Q12 -2 13 3Z'/><rect class='trim' x='-15' y='0' width='30' height='6' rx='3'/><circle class='pom' cx='14' cy='-9' r='3.6'/></g><path class='xm scf' d='M50 51Q60 56 70 51M66 54l2 8'/><g class='xm'><rect x='76' y='76' width='11' height='9' rx='1.5' fill='#eaac8b' style='stroke:var(--ink);stroke-width:1.6'/><path d='M81.5 76v9M76 80.5h11' style='stroke:#e56b6f;stroke-width:1.6;fill:none'/></g></g>
+<g class='lv' data-l='4'><g transform='translate(0 -6)'><circle class='hd' cx='60' cy='32' r='14'/><circle class='dot' cx='55' cy='31' r='1.7'/><circle class='dot' cx='65' cy='31' r='1.7'/><path class='dot' d='M53 37Q60 46 67 37z'/><path class='ln' d='M60 46V80M60 54L42 38M60 54L78 38M60 80L47 104M60 80L73 104'/><g class='xm' transform='translate(60 21) rotate(-8) scale(0.9)'><path class='hat' d='M-13 3Q-11 -12 2 -15Q9 -16 14 -9Q9 -11 7 -8Q12 -2 13 3Z'/><rect class='trim' x='-15' y='0' width='30' height='6' rx='3'/><circle class='pom' cx='14' cy='-9' r='3.6'/></g><path class='xm scf' d='M50 47Q60 52 70 47'/><g class='xm'><path d='M78 36V24q0-6 6-6' style='fill:none;stroke:#fff3e8;stroke-width:3.4;stroke-linecap:round'/><path d='M78 36V24q0-6 6-6' style='fill:none;stroke:#e56b6f;stroke-width:3.4;stroke-dasharray:3 3'/></g><path class='acs' d='M34 30l-6-3M86 30l6-3M60 12v-6'/></g><ellipse cx='60' cy='111' rx='14' ry='2.5' fill='var(--ink)' opacity='.12'/></g>
+<g class='lv' data-l='5'><g class='fly'><circle class='au' cx='62' cy='58' r='42'/><path class='ac' d='M60 54Q28 54 12 90Q40 78 60 78z'/><circle class='hd' cx='64' cy='34' r='14'/><circle class='dot' cx='59' cy='34' r='1.7'/><circle class='dot' cx='69' cy='34' r='1.7'/><path class='fc' d='M55 28l7 2M73 28l-7 2M58 40q6 4 12 0'/><path class='ln' d='M62 48V82M62 56L84 38M62 58L46 72M62 82L52 106M62 82L76 100'/><circle class='ac' cx='84' cy='38' r='3.8'/><path class='ac' stroke='var(--surface)' stroke-width='1' d='M64 56l-6 9h5l-3 9 8-11h-5z'/><g class='xm' transform='translate(64 23) rotate(-8) scale(0.9)'><path class='hat' d='M-13 3Q-11 -12 2 -15Q9 -16 14 -9Q9 -11 7 -8Q12 -2 13 3Z'/><rect class='trim' x='-15' y='0' width='30' height='6' rx='3'/><circle class='pom' cx='14' cy='-9' r='3.6'/></g><path class='xm scf' d='M53 49Q64 54 73 49'/><path class='acs' d='M8 44h14M4 60h10M98 76h12'/></g></g></svg>
+        <div class="fig-label"><b id="enNum">3/5</b><span id="enTxt">V pohodě</span></div>
+      </div>
+      <input type="range" id="energy" min="1" max="5" step="1" value="3" aria-label="Kolik máš energie" aria-valuetext="3 z 5, V pohodě">
+      <div class="scale"><span>nejmíň</span><span>nejvíc</span></div>
+    </div>
+    
+  </fieldset>
+
+  <fieldset>
+    <legend>Kategorie</legend>
+    <div class="chips" id="g-cat"></div>
+    <div class="xswitch" id="xmode" hidden>
+      <button class="xsw" id="xsw" type="button" role="switch" aria-checked="true" aria-label="Jen vánoční aktivity"><span class="track"><span class="thumb" aria-hidden="true"></span><span class="lab l">Jen vánoční</span><span class="lab r">Vánoční i běžné</span></span></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Kde jsi?</legend>
+    <div class="where" id="g-home">
+      <button class="place" type="button" data-v="doma" aria-pressed="true"><svg viewBox='0 0 160 110' aria-hidden='true'><defs><radialGradient id='gl'><stop offset='0' style='stop-color:var(--glow);stop-opacity:.8'/><stop offset='1' style='stop-color:var(--glow);stop-opacity:0'/></radialGradient></defs><rect class='s1' width='160' height='84'/><rect class='s2' y='84' width='160' height='26'/><rect class='night fr' x='14' y='14' width='46' height='40' rx='5' stroke-width='3'/><path class='fr' d='M37 14v40M14 34h46' stroke-width='2' fill='none'/><circle class='moon' cx='26' cy='26' r='6'/><circle class='night' cx='29' cy='24' r='5.2'/><circle class='moon' cx='47' cy='24' r='1'/><circle class='moon' cx='50' cy='43' r='1'/><circle class='moon' cx='23' cy='45' r='.8'/><rect class='s2' x='72' y='18' width='28' height='22' rx='3'/><path class='s4' d='M76 36l7-9 5 6 4-4 6 7z'/><ellipse class='s3' cx='82' cy='99' rx='50' ry='8'/><rect class='s5' x='20' y='76' width='16' height='14' rx='3'/><ellipse class='s4' cx='24' cy='68' rx='4' ry='9' transform='rotate(-25 24 68)'/><ellipse class='s4' cx='32' cy='66' rx='4' ry='10' transform='rotate(22 32 66)'/><ellipse class='s4' cx='28' cy='64' rx='3.5' ry='10'/><g class='xm'><path class='s5' d='M28 36L16 58H40ZM28 48L12 72H44ZM28 62L9 88H47Z'/><rect class='s5' x='25' y='88' width='6' height='4' rx='1'/><path d='M28 28l1.8 3.8 4.1.5-3 2.8.8 4-3.7-2-3.7 2 .8-4-3-2.8 4.1-.5z' fill='#eaac8b'/><circle cx='25' cy='56' r='1.8' fill='#e56b6f'/><circle cx='22' cy='70' r='2' fill='#eaac8b'/><circle cx='33' cy='66' r='1.8' fill='#fff3e8'/><circle cx='17' cy='83' r='2' fill='#e56b6f'/><circle cx='30' cy='80' r='1.8' fill='#eaac8b'/><circle cx='40' cy='84' r='2' fill='#fff3e8'/><circle class='tw' cx='31' cy='50' r='1.2' fill='#fff3e8'/><circle class='tw' style='animation-delay:.6s' cx='26' cy='64' r='1.2' fill='#fff3e8'/><circle class='tw' style='animation-delay:1.2s' cx='36' cy='75' r='1.2' fill='#fff3e8'/><rect x='34' y='79' width='13' height='10' rx='1.5' fill='#eaac8b'/><path d='M40.5 79v10M34 84h13' style='stroke:#e56b6f;stroke-width:1.8;fill:none'/><path d='M64 6Q84 22 104 6Q124 22 144 6Q150 10 156 8' style='fill:none;stroke:var(--muted);stroke-width:1.4'/><circle class='tw' cx='74' cy='12' r='2.2' fill='#e56b6f'/><circle class='tw' style='animation-delay:.5s' cx='84' cy='14' r='2.2' fill='#eaac8b'/><circle class='tw' style='animation-delay:1s' cx='94' cy='12' r='2.2' fill='#fff3e8'/><circle class='tw' style='animation-delay:1.5s' cx='114' cy='12' r='2.2' fill='#e56b6f'/><circle class='tw' style='animation-delay:.3s' cx='124' cy='14' r='2.2' fill='#eaac8b'/><circle class='tw' style='animation-delay:.8s' cx='134' cy='12' r='2.2' fill='#fff3e8'/></g><rect class='s4' x='60' y='52' width='44' height='38' rx='12'/><rect class='s5' x='52' y='68' width='14' height='24' rx='7'/><rect class='s5' x='98' y='68' width='14' height='24' rx='7'/><rect class='s5' x='62' y='74' width='40' height='16' rx='7'/><circle class='s1' cx='82' cy='66' r='7'/><rect class='base' x='58' y='91' width='4' height='6' rx='1.5'/><rect class='base' x='102' y='91' width='4' height='6' rx='1.5'/><path class='fr' d='M132 56v40' stroke-width='2.5' stroke-linecap='round' fill='none'/><ellipse class='base' cx='132' cy='97' rx='9' ry='3'/><path class='shade' d='M121 56l3-14h16l3 14z'/><circle class='glow' cx='132' cy='50' r='54' fill='url(#gl)'/></svg><span class="lbl">Doma</span></button>
+      <button class="place" type="button" data-v="venku" aria-pressed="false"><svg viewBox='0 0 160 110' aria-hidden='true'><rect class='s1' width='160' height='110'/><circle class='sun' cx='118' cy='32' r='12'/><g class='cloud'><ellipse cx='34' cy='24' rx='14' ry='5'/><ellipse cx='44' cy='20' rx='9' ry='5'/></g><g class='cloud'><ellipse cx='86' cy='14' rx='10' ry='3.5'/></g><path class='s2' d='M0 76L28 48l20 20 26-30 30 34 26-18 30 22V110H0z'/><g class='xm'><path d='M28 48l-6 8 4-2 3 3 3-3 4 2z' fill='#fff3e8'/><path d='M74 38l-7 9 5-2 2 3 3-3 5 2z' fill='#fff3e8'/><path d='M130 54l-5 7 4-1.5 2 2.5 2-2.5 4 1.5z' fill='#fff3e8'/></g><path class='s3' d='M0 86Q40 64 86 80T160 78V110H0z'/><g class='s4'><path d='M26 80l-6 14h12z'/><path d='M26 72l-5 12h10z'/><path d='M40 84l-5 12h10z'/></g><g class='xm'><circle class='tw' cx='23' cy='88' r='1.4' fill='#fff3e8'/><circle class='tw' style='animation-delay:.7s' cx='29' cy='84' r='1.4' fill='#eaac8b'/><circle class='tw' style='animation-delay:1.3s' cx='38' cy='92' r='1.4' fill='#e56b6f'/><circle class='tw' style='animation-delay:.3s' cx='25' cy='77' r='1.4' fill='#e56b6f'/></g><path class='s5' d='M0 98Q50 86 100 96T160 92V110H0z'/><g class='xm snm'><circle cx='134' cy='94' r='9.5' fill='#fff3e8'/><circle cx='134' cy='81' r='7' fill='#fff3e8'/><circle cx='134' cy='70.5' r='5.2' fill='#fff3e8'/><circle cx='132.2' cy='69.5' r='.9' fill='#355070'/><circle cx='135.8' cy='69.5' r='.9' fill='#355070'/><path d='M134 71.5l4.5 1.2-4.5.8z' fill='#e56b6f'/><path d='M128.5 75.5q5.5 3 11 0' style='fill:none;stroke:#e56b6f;stroke-width:2.4;stroke-linecap:round'/><circle cx='134' cy='82' r='.9' fill='#355070'/><circle cx='134' cy='86' r='.9' fill='#355070'/><circle class='sf' cx='15' cy='0' r='1.4' style='animation-duration:5s;animation-delay:-1s'/><circle class='sf' cx='38' cy='0' r='1.1' style='animation-duration:6.5s;animation-delay:-4s'/><circle class='sf' cx='62' cy='0' r='1.5' style='animation-duration:5.5s;animation-delay:-2.5s'/><circle class='sf' cx='86' cy='0' r='1.1' style='animation-duration:7s;animation-delay:-5s'/><circle class='sf' cx='106' cy='0' r='1.4' style='animation-duration:5.2s;animation-delay:-3.2s'/><circle class='sf' cx='124' cy='0' r='1.2' style='animation-duration:6s;animation-delay:-.5s'/><circle class='sf' cx='148' cy='0' r='1.5' style='animation-duration:5.8s;animation-delay:-4.4s'/></g><g class='lo' fill='#fff'><circle cx='30' cy='100' r='1.8'/><circle cx='58' cy='103' r='1.8'/><circle cx='112' cy='101' r='1.8'/><circle cx='138' cy='98' r='1.8'/></g><path class='lo' d='M88 30q3-3 6 0q3-3 6 0' fill='none' stroke='var(--ink)' stroke-width='1.3' stroke-linecap='round'/></svg><span class="lbl">Mimo domov</span></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Technologie</legend>
+    <div class="chips" id="g-tech"></div>
+  </fieldset>
+
+  <button class="go" id="go" type="button">Vylosovat aktivitu</button>
+  <p class="hint" id="count"></p>
+  <div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+// aktivita: [text, kategorie, minuty, energie 1–5, technologie A/N, jen doma 1/0, vánoční 1]
+var ACTIVITIES = [
+['Napiš kamarádovi, se kterým ses dlouho nebavil/a','Sociální',10,1,'A',0],
+['Naplánuj setkání','Sociální',15,3,'A',0],
+['Zavolej někomu z rodiny','Sociální',15,2,'A',0],
+['Najdi si nějakou akci, která se dnes koná a vyraž ven','Sociální',120,5,'A',0],
+['Vyzkoušej nějaký recept, který ti leží v uložených','Kreativní',120,3,'A',1],
+['Udělej pořádek v koření/surovinách ve spíži','Pořádek',120,4,'N',1],
+['Poslechni si album od začátku do konce bez vyrušení','Odpočinek',45,1,'A',0],
+['Podívej se na film bez mobilu v ruce','Odpočinek',120,1,'A',0],
+['Přepiš si někam recepty, které máš jen uložené v telefonu','Kreativní',120,3,'A',1],
+['Udělej si kávu/čaj a vypij ho bez technologií','Odpočinek',15,1,'N',1],
+['Protáhni se','Pohyb',15,3,'N',1],
+['Zatancuj si na svou oblíbenou písničku','Pohyb',5,4,'A',1],
+['Jdi se projít','Pohyb',30,3,'N',0],
+['Jdi do gymu','Pohyb',60,5,'N',0],
+['Ukliď si ve skříni','Pořádek',120,4,'N',1],
+['Převlékni povlečení','Pořádek',30,3,'N',1],
+['Nakresli něco','Kreativní',60,3,'N',0],
+['Napiš zápis do deníku, vzpomeň si, co pěkného jsi zažil/a v posledních dnech','Kreativní',30,2,'N',0],
+['Ukliď si stůl','Pořádek',30,3,'N',1],
+['Prober fotky v telefonu','Pořádek',30,2,'A',0],
+['Napiš básničku','Kreativní',60,2,'N',0],
+['Zacvič si podle Youtube','Pohyb',30,3,'A',1],
+['Běž si zaběhat','Pohyb',30,5,'N',0],
+['Zajdi si do kavárny, kterou jsi chtěl/a vyzkoušet a people-watchuj','Odpočinek',60,1,'N',0],
+['Udělej si lekci Duolinga','Vzdělávání',10,2,'A',0],
+['Přečti si článek nebo kapitolu knihy o něčem zajímavém','Vzdělávání',15,2,'A',0],
+['Čti si','Odpočinek',30,1,'N',0],
+['Dej si vanu/dlouhou sprchu','Odpočinek',30,1,'N',1],
+['Zkus něco vyrobit','Kreativní',60,2,'N',1],
+['Zkus si napsat do deníku nebo jen na papír situaci, která tě zrovna trápí a zamyslet se nad ní','Odpočinek',30,2,'N',0],
+['Zkus něco zajímavého vyfotit','Kreativní',60,1,'A',0],
+['Najdi zajímavý dokument a pusť si ho','Odpočinek',120,1,'A',0],
+['Umyj okna','Pořádek',60,4,'N',1],
+['Napiš krátký text na téma, které ti někdo náhodně vybere','Kreativní',60,3,'N',0],
+['Zahraj si s někým deskovku nebo karty (v nejhorším i nějakou online hru)','Sociální',60,2,'N',0],
+['Navštiv kamaráda nebo někoho z rodiny','Sociální',120,2,'N',0],
+['Zazpívej si pro radost','Kreativní',15,1,'N',1],
+['Ukliď si libovolnou poličku/šuplík','Pořádek',30,2,'N',1],
+['Vytvoř nástěnku na pinterestu na libovolné téma','Kreativní',30,2,'A',0],
+['Najdi pohodlnou pozici a 10 minut jen buď a vnímej myšlenky','Odpočinek',10,1,'N',0],
+['Udělej si zajímavý účes/make up','Kreativní',30,2,'N',1],
+['Poslechni si písničku a napiš několik věcí, co tě na ní zaujalo','Kreativní',10,2,'A',0],
+['Naplánuj si další den/dny','Pořádek',15,2,'N',0],
+['Zkus nějaké origami','Kreativní',30,2,'N',1],
+['Jdi na photo walk','Kreativní',60,3,'A',0],
+['Poslechni si umělce, kterého jsi doteď neznal/a','Odpočinek',30,1,'A',0],
+['Zkus vymyslet nový outfit','Kreativní',30,2,'N',1],
+['Udělej stránku scrapbooku z nějaké nedávné aktivity','Kreativní',30,1,'N',1],
+['Vyraž do části města, kde jsi nikdy/dlouho nebyl/a','Pohyb',60,3,'N',0],
+['Vyraž do knihovny/knihkupectví a najdi nové knihy, co bys chtěl/a číst','Vzdělávání',60,3,'N',0],
+['Navštiv výstavu (fyzicky nebo online)','Vzdělávání',120,2,'N',0],
+['Vyřeš sudoku/osmisměrku/křížovku','Odpočinek',30,3,'N',0],
+['Pusť si podcast a nescrolluj u něj','Odpočinek',30,1,'A',0],
+['Dej si šlofíka','Odpočinek',45,1,'N',1],
+['Napiš někomu dopis (nemusíš ho odeslat)','Sociální',30,2,'N',0],
+['Udělej playlist na konkrétní téma (např. inspirované knihou/filmem)','Kreativní',30,1,'A',0],
+['Zapni stopky a za konkrétní čas ukliď co zvládneš','Pořádek',10,2,'N',1],
+['Zkontroluj kytky, jestli nepotřebují zalít','Pořádek',5,1,'N',1],
+['Udělej vision board na další rok/sezonu','Kreativní',30,2,'A',0],
+['Namaž si suchou pokožku krémem','Odpočinek',5,1,'N',1],
+['Vymysli, co dáš někomu za dárek k nejbližší příležitosti','Kreativní',15,1,'A',0],
+['Udělej si bucket list (na rok, měsíc, jiné období)','Odpočinek',30,2,'N',0],
+['Nachystej těsto na nějaké cukroví','Kreativní',45,3,'N',1,1],
+['Podívej se na vánoční film bez scrollování','Odpočinek',100,1,'A',0,1],
+['Napiš dopis Ježíškovi (jen tak, pro radost)','Kreativní',30,2,'N',0,1],
+['Než začne nový rok, sepiš, co pěkného jsi zažil/a za ten letošní','Odpočinek',30,2,'N',0,1],
+['Upeč cukroví','Kreativní',120,4,'N',1,1],
+['Vytvoř PF, kreativitě se meze nekladou','Kreativní',45,3,'N',0,1],
+['Zabal dárek','Kreativní',20,2,'N',1,1],
+['Dej si svařák/punč a odpočívej','Odpočinek',30,1,'N',1,1],
+['Ukliď si, než začnou chodit návštěvy','Pořádek',60,5,'N',1,1],
+['Zkus vyrobit papírovou vločku','Kreativní',25,2,'N',1,1],
+['Pusť si vánoční hudbu a vyzdob část pokoje/bytu','Odpočinek',30,2,'A',1,1],
+['Zajdi na vánoční trhy','Pohyb',60,2,'N',0,1],
+['Zapal si voňavou svíčku a chvíli jen seď nebo dělej analogovou aktivitu','Odpočinek',15,1,'N',1,1]
+];
+
+var CATS = ['Cokoli'].concat(Array.from(new Set(ACTIVITIES.map(function(a){return a[1]}))).sort(function(a,b){return a.localeCompare(b,'cs')}));
+var ICONS = {
+'Cokoli':'<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="9" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none"/>',
+'Sociální':'<path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-6l-4 3.5v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/><path d="M12 13.6l-2.6-2.4a1.6 1.6 0 0 1 2.6-2 1.6 1.6 0 0 1 2.6 2z"/>',
+'Kreativní':'<path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15.5v4M16.5 17.5h4"/>',
+'Pořádek':'<rect x="4" y="5" width="16" height="14" rx="3.5"/><path d="M4 11.5h16M10 15.2h4"/>',
+'Odpočinek':'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M17.5 3.5v3M16 5h3"/>',
+'Pohyb':'<path d="M3 12.5h4l2.2-5.5 4 11 2.3-5.5H21"/>',
+'Vzdělávání':'<path d="M12 6.5C10 5 7 4.6 4 5v12.5c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5z"/><path d="M12 6.5V19"/>'
+};
+ICONS['Vánoce'] = '<path d="M12 12L12 2.6M12 6.4L14.4 4.4M12 6.4L9.6 4.4M12 12L20.1 7.3M16.8 9.2L19.8 10.3M16.8 9.2L17.4 6.1M12 12L20.1 16.7M16.8 14.8L17.4 17.9M16.8 14.8L19.8 13.7M12 12L12 21.4M12 17.6L9.6 19.6M12 17.6L14.4 19.6M12 12L3.9 16.7M7.2 14.8L4.2 13.7M7.2 14.8L6.6 17.9M12 12L3.9 7.3M7.2 9.2L6.6 6.1M7.2 9.2L4.2 10.3"/>';
+function iconEl(cat){
+  var s = document.createElement('span'); s.className = 'ico'; s.setAttribute('aria-hidden','true');
+  s.innerHTML = '<svg viewBox="0 0 24 24">' + (ICONS[cat] || ICONS['Cokoli']) + '</svg>';
+  return s;
+}
+var MAXT = 120;
+var state = {xmas:false, mix:false, time:30, energy:3, cat:'Cokoli', home:'doma', tech:'jedno'};
+var last = null;
+var $ = function(id){return document.getElementById(id)};
+
+function fmt(m){
+  if(m >= MAXT) return '2 h+';
+  if(m < 60) return m + ' min';
+  var h = Math.floor(m/60), r = m % 60;
+  return r ? h + ' h ' + r + ' min' : h + ' h';
+}
+function baseMatches(){
+  return ACTIVITIES.filter(function(a){
+    if(state.time < MAXT && a[2] > state.time) return false;   // na maximu bereme všechno
+    if(a[3] > state.energy) return false;
+    if(state.cat !== 'Cokoli' && a[1] !== state.cat) return false;
+    if(state.home === 'venku' && a[5]) return false;
+    if(state.tech === 'bez' && a[4] === 'A') return false;
+    return true;
+  });
+}
+var fallback = false;
+function matches(){
+  var all = baseMatches(); fallback = false;
+  if(!state.xmas) return all.filter(function(a){ return !a[6]; });
+  if(state.mix) return all;
+  var x = all.filter(function(a){ return a[6]; });
+  if(x.length) return x;
+  fallback = true;
+  return all.filter(function(a){ return !a[6]; });
+}
+function updateClock(){
+  var t = state.time;
+  $('timeBig').textContent = fmt(t);
+  $('timeSub').textContent = t >= MAXT ? 'a klidně i víc' : 'a méně';
+  $('arc').style.strokeDashoffset = 552.92 * (1 - t / MAXT);
+  var th = 2 * Math.PI * t / MAXT;
+  $('knob').setAttribute('cx', (100 + 88 * Math.cos(th)).toFixed(2));
+  $('knob').setAttribute('cy', (100 + 88 * Math.sin(th)).toFixed(2));
+  $('clock').setAttribute('aria-valuenow', t);
+  $('clock').setAttribute('aria-valuetext', t >= MAXT ? '2 hodiny a víc' : fmt(t));
+  var n = matches().length;
+  $('count').textContent = n ? 'Vyhovuje ' + n + ' ' + (n === 1 ? 'aktivita' : n < 5 ? 'aktivity' : 'aktivit') + '.' : 'Zatím nic nevyhovuje.';
+}
+function chips(id, items, key){
+  var box = $(id);
+  items.forEach(function(it){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip' + (key === 'energy' ? ' num' : '') + (key === 'cat' ? ' withico' : '');
+    if(key === 'cat'){ b.appendChild(iconEl(it[0])); b.appendChild(document.createTextNode(it[1])); } else { b.textContent = it[1]; }
+    b.setAttribute('aria-pressed', String(state[key] === it[0]));
+    b.addEventListener('click', function(){
+      state[key] = it[0];
+      Array.prototype.forEach.call(box.children, function(c){c.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true'); updateClock();
+    });
+    box.appendChild(b);
+  });
+}
+var LV = ['Skoro spím','Tak napůl','V pohodě','Plno elánu','Superhrdina'];
+var enIn = $('energy');
+function setEnergy(n){
+  state.energy = n;
+  $('fig').setAttribute('data-level', n);
+  $('enNum').textContent = n + '/5';
+  $('enTxt').textContent = LV[n - 1];
+  enIn.setAttribute('aria-valuetext', n + ' z 5, ' + LV[n - 1]);
+  updateClock();
+}
+enIn.addEventListener('input', function(){ setEnergy(+enIn.value); });
+chips('g-cat', CATS.map(function(c){return [c,c]}), 'cat');
+Array.prototype.forEach.call($('g-cat').children, function(c){ if(c.textContent === 'Vánoce') c.classList.add('xm-only'); });
+var places = document.querySelectorAll('.place');
+Array.prototype.forEach.call(places, function(b){
+  b.setAttribute('aria-pressed', String(state.home === b.dataset.v));
+  b.addEventListener('click', function(){
+    state.home = b.dataset.v;
+    Array.prototype.forEach.call(places, function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    updateClock();
+  });
+});
+chips('g-tech', [['jedno','Je to jedno'],['bez','Bez technologií']], 'tech');
+var clock = $('clock'), dragging = false;
+function setTime(t){ if(t !== state.time){ state.time = t; updateClock(); } }
+function fromPointer(e, drag){
+  var r = clock.getBoundingClientRect();
+  var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  var f = (Math.atan2(dy, dx) + Math.PI / 2) / (2 * Math.PI); if(f < 0) f += 1;
+  var t = Math.round(f * MAXT / 5) * 5;
+  if(t === 0 || t >= MAXT) t = state.time > 60 ? MAXT : 5;          // vrchol kruhu: min nebo max
+  if(drag && state.time >= 90 && t <= 30) t = MAXT;                  // přetažení přes vrchol se zastaví na maximu
+  if(drag && state.time <= 30 && t >= 90) t = 5;                     // a na minimu
+  setTime(Math.max(5, Math.min(MAXT, t)));
+}
+clock.addEventListener('pointerdown', function(e){ dragging = true; clock.setPointerCapture(e.pointerId); fromPointer(e, false); e.preventDefault(); });
+clock.addEventListener('pointermove', function(e){ if(dragging) fromPointer(e, true); });
+clock.addEventListener('pointerup', function(){ dragging = false; });
+clock.addEventListener('pointercancel', function(){ dragging = false; });
+clock.addEventListener('keydown', function(e){
+  var step = {ArrowRight:5, ArrowUp:5, ArrowLeft:-5, ArrowDown:-5, PageUp:15, PageDown:-15}[e.key];
+  if(step){ setTime(Math.max(5, Math.min(MAXT, state.time + step))); e.preventDefault(); }
+  else if(e.key === 'Home'){ setTime(5); e.preventDefault(); }
+  else if(e.key === 'End'){ setTime(MAXT); e.preventDefault(); }
+});
+
+function pick(){
+  var pool = matches(), out = $('result');
+  if(!pool.length){
+    out.innerHTML = '<div class="empty">Pro tuhle kombinaci nic nemáme. Zkus přidat čas nebo energii, případně změnit kategorii.</div>';
+    return;
+  }
+  var choices = pool.filter(function(a){return a !== last});
+  if(!choices.length) choices = pool;
+  var a = choices[Math.floor(Math.random() * choices.length)];
+  last = a;
+  out.innerHTML = '';
+  var t = document.createElement('div'); t.className = 'ticket pop';
+  var h = document.createElement('h2'); h.textContent = a[0];
+  var badge = document.createElement('div'); badge.className = 'badge'; badge.appendChild(iconEl(a[1]));
+  var tags = document.createElement('div'); tags.className = 'tags';
+  (a[6] ? ['Vánoce'] : []).concat([a[1], fmt(a[2]), 'energie ' + a[3] + '/5', a[4] === 'A' ? 'může být s technologií' : 'bez technologií', a[5] ? 'jen doma' : 'kdekoli']).forEach(function(x){
+    var s = document.createElement('span'); s.className = 'tag'; s.textContent = x; tags.appendChild(s);
+  });
+  var again = document.createElement('button'); again.type = 'button'; again.className = 'again';
+  again.textContent = pool.length > 1 ? 'Vylosovat jinou' : 'Pro tohle zadání je jen tahle';
+  again.addEventListener('click', pick);
+  t.appendChild(badge); t.appendChild(h); t.appendChild(tags); t.appendChild(again);
+  out.appendChild(t);
+  if(fallback){ var nt = document.createElement('p'); nt.className = 'hint'; nt.textContent = 'Na tohle nastavení nemáme vánoční tip, tady je obyčejný.'; out.appendChild(nt); }
+  t.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+$('go').addEventListener('click', pick);
+
+// přepínač světlého a tmavého režimu
+var root = document.documentElement, themeBtn = $('theme'), mq = window.matchMedia('(prefers-color-scheme: dark)');
+var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>';
+function isDark(){ var t = root.getAttribute('data-theme'); return t ? t === 'dark' : mq.matches; }
+function paintTheme(){ var d = isDark(); themeBtn.innerHTML = d ? SUN : MOON; themeBtn.setAttribute('aria-pressed', String(d)); themeBtn.title = d ? 'Světlý režim' : 'Tmavý režim'; }
+themeBtn.addEventListener('click', function(){ root.setAttribute('data-theme', isDark() ? 'light' : 'dark'); paintTheme(); });
+if(mq.addEventListener) mq.addEventListener('change', function(){ if(!root.getAttribute('data-theme')) paintTheme(); });
+// ===== vánoční režim =====
+var xbtn = $('xbtn'), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var lightsBox = document.createElement('div'); lightsBox.className = 'lights'; lightsBox.setAttribute('aria-hidden','true'); document.body.appendChild(lightsBox);
+var snowBox = document.createElement('div'); snowBox.className = 'snow'; snowBox.setAttribute('aria-hidden','true'); document.body.appendChild(snowBox);
+function buildLights(){
+  var w = document.documentElement.clientWidth, n = Math.ceil(w / 96) + 1, cols = ['#e2525c','#f0c27a','#fff3e8','#5fb38a'];
+  var wire = 'M0 4', bulbs = '', k = 0;
+  for(var i = 0; i < n; i++){
+    var x0 = i * 96; wire += 'Q' + (x0 + 48) + ' 32 ' + (x0 + 96) + ' 4';
+    [0.2, 0.5, 0.8].forEach(function(t){
+      var x = x0 + 96 * t, y = (1-t)*(1-t)*4 + 2*(1-t)*t*32 + t*t*4, c = cols[k % cols.length];
+      bulbs += '<rect x="' + (x - 1.5) + '" y="' + y + '" width="3" height="4" rx="1" fill="#355070"/><circle class="bulb tw" cx="' + x + '" cy="' + (y + 8) + '" r="4.2" style="color:' + c + ';fill:' + c + ';animation-delay:' + ((k % 5) * 0.35) + 's"/>';
+      k++;
+    });
+  }
+  lightsBox.innerHTML = '<svg width="' + (n * 96) + '" height="46" viewBox="0 0 ' + (n * 96) + ' 46"><path class="wire" d="' + wire + '"/>' + bulbs + '</svg>';
+}
+function buildSnow(){
+  if(reduce) return;
+  for(var i = 0; i < 38; i++){
+    var f = document.createElement('i'), sz = 3 + Math.random() * 4;
+    f.className = 'fl'; f.style.left = (Math.random() * 100) + '%'; f.style.width = f.style.height = sz + 'px';
+    f.style.opacity = (0.55 + Math.random() * 0.4).toFixed(2);
+    f.style.setProperty('--dx', ((Math.random() - 0.5) * 80).toFixed(0) + 'px');
+    f.style.animationDuration = (9 + Math.random() * 9).toFixed(1) + 's';
+    f.style.animationDelay = (-Math.random() * 18).toFixed(1) + 's';
+    snowBox.appendChild(f);
+  }
+}
+function setCal(days){
+  $('calNum').textContent = days === 0 ? 'dnes' : days;
+  $('calLbl').textContent = days === 0 ? 'je Štědrý den' : (days === 1 ? 'den do Vánoc' : days < 5 ? 'dny do Vánoc' : 'dní do Vánoc');
+  $('xcount').setAttribute('aria-label', days === 0 ? 'Dnes je Štědrý den' : 'Do Vánoc zbývá ' + days + ' dní');
+}
+function xmasText(){
+  var n = new Date(), y = n.getFullYear(), today = new Date(y, n.getMonth(), n.getDate()), d = new Date(y, 11, 24);
+  if(today > d) d = new Date(y + 1, 11, 24);
+  var days = Math.round((d - today) / 864e5);
+  return days;
+}
+buildLights(); buildSnow();
+var sw = $('xsw');
+function setMix(mix){
+  state.mix = mix;
+  sw.setAttribute('aria-checked', String(!mix));
+  updateClock();
+}
+sw.addEventListener('click', function(){ setMix(!state.mix); });
+window.addEventListener('resize', buildLights);
+xbtn.addEventListener('click', function(){
+  state.xmas = !state.xmas;
+  document.body.classList.toggle('xmas', state.xmas);
+  xbtn.setAttribute('aria-pressed', String(state.xmas));
+  $('xcount').hidden = !state.xmas; setCal(xmasText()); $('xmode').hidden = !state.xmas;
+  if(!state.xmas && state.cat === 'Vánoce') $('g-cat').children[0].click();
+  updateClock();
+});
+
+paintTheme();
+updateClock();
+</script>
+</body>
+</html>
